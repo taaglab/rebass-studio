@@ -21,7 +21,7 @@
 - **3-Tab Display Bay (Waveform + VU / 20-Band RTA / Full-Range Response):** Switch between a full-height live zero-crossing oscilloscope + bottom-anchored stereo VU meter, a `20 Hz – 20 kHz` 20-band logarithmic RTA (8192-pt FFT) with falling & fading peak caps, and a `20 Hz – 20 kHz` Before/After Frequency Response + Predominant Bassline telemetry breakdown.
 - **Loudness-Matched A/B Monitor Deck:** Audition **Original** vs **Rebass**, or click **`← Copy B to A`** to compare two different rebasses side-by-side with independent pre-analyser playback volume and mute.
 - **12-Point Automatic QA Diagnostics + Live Fix Hints:** Every render is decoded and inspected for clipping, 4× true peak, limiter load, sub purity, muddiness, subsonic waste, mono phase, vocals, highs, and DC offset—with always-on **`HOW TO FIX`** hover guidance on any flagged tile.
-- **10 Cyberpunk Themes + Dark / Light Mode:** Choose from 10 accent colors (Cyber Crimson default) and Dark or Light mode, all persisted locally.
+- **10 Themes + Dark / Light Mode:** Choose from 10 accent colors (Cyber Crimson default) and Dark or Light mode, all persisted locally.
 - **100% Local & Private:** No accounts, no AI APIs, no telemetry, and nothing ever leaves your computer.
 
 ---
@@ -48,7 +48,7 @@
 ### Full-Range Frequency Response & Before/After Bass Breakdown
 ![Frequency Response & Before/After Bass Breakdown](docs/screenshots/response-breakdown.png)
 
-### Settings, 10 Cyberpunk Accent Themes & UI Scaling
+### Settings, 10 Accent Themes & UI Scaling
 ![Settings & Appearance Themes](docs/screenshots/settings-themes.png)
 
 ---
