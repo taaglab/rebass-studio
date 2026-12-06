@@ -219,8 +219,12 @@ class Handler(BaseHTTPRequestHandler):
             if req_fmt != r["format"]:
                 alt_path = str(Path(src_path).with_suffix("." + req_fmt))
                 if not os.path.isfile(alt_path):
-                    pcm = dsp.to_pcm16(dsp.decode(src_path), dither=False)
+                    dec = dsp.decode(src_path)
+                    pcm = dsp.to_pcm16(dec, dither=False)
+                    del dec
                     dsp.write_audio(alt_path, pcm, req_fmt)
+                    del pcm
+                    pipeline._trim_heap()
                 src_path = alt_path
             return self._file(src_path, download=dl_name)
         self._json({"error": "not found"}, 404)
@@ -284,17 +288,20 @@ class Handler(BaseHTTPRequestHandler):
         except dsp.AudioError as e:
             shutil.rmtree(d, ignore_errors=True)
             return self._json({"error": str(e)}, 400)
+        dur = len(x) / dsp.SR
         try:
             hist = analyze.note_histogram(x)
             prof = analyze.profile_bassline(x)
         except Exception:                                       # analysis is a bonus, never a blocker
             hist, prof = None, None
+        del x
+        pipeline._trim_heap()
         S.tracks[tid] = {"path": str(path), "name": name, "hist": hist, "profile": prof}
         sug = analyze.suggest(hist) if hist is not None else None
         if sug is not None:
             best_lo = max(sug["options"], key=lambda o: o["fit"] or -1)["lo"] if sug["options"] else 25.0
             sug["recommendation"] = analyze.recommend_style(prof, best_lo)
-        return self._json({"track_id": tid, "name": name, "duration_s": len(x) / dsp.SR,
+        return self._json({"track_id": tid, "name": name, "duration_s": dur,
                            "analysis": sug})
 
     def _browse_folder(self, body):
@@ -346,8 +353,12 @@ class Handler(BaseHTTPRequestHandler):
             if fmt == r["format"]:
                 shutil.copy2(r["output"], out_file)
             else:
-                pcm = dsp.to_pcm16(dsp.decode(r["output"]), dither=False)
+                dec = dsp.decode(r["output"])
+                pcm = dsp.to_pcm16(dec, dither=False)
+                del dec
                 dsp.write_audio(str(out_file), pcm, fmt)
+                del pcm
+                pipeline._trim_heap()
         except Exception as e:
             return self._json({"error": f"Could not save file: {e}"}, 500)
         return self._json({"saved": str(out_file), "format": fmt})
