@@ -1,0 +1,192 @@
+"""Objective inspection of a finished track, measured on the decoded output file."""
+from __future__ import annotations
+
+from concurrent.futures import ThreadPoolExecutor
+
+import numpy as np
+from scipy.signal import butter, resample_poly, sosfiltfilt, welch
+
+from .dsp import SR, WORKERS
+
+
+def _psd(mono: np.ndarray, nper=16384):
+    f, p = welch(mono, fs=SR, nperseg=nper, noverlap=nper // 2, window="hann")
+    return f, p
+
+
+def _band_db(f, p, lo, hi):
+    m = (f >= lo) & (f < hi)
+    return 10 * np.log10(float(np.sum(p[m]) * (f[1] - f[0])) + 1e-20)
+
+
+def true_peak_db(x: np.ndarray) -> float:
+    # process chunks in parallel so long tracks use all CPU cores without a 4x full-track copy
+    step = SR * 30
+    slices = [(max(0, i - 64), i + step + 64) for i in range(0, len(x), step)]
+
+    def _chunk_peak(ab: tuple[int, int]) -> float:
+        a, b = ab
+        return float(np.max(np.abs(resample_poly(x[a:b], 4, 1, axis=0))))
+
+    if len(slices) > 1 and WORKERS >= 2:
+        with ThreadPoolExecutor(max_workers=min(WORKERS, len(slices))) as ex:
+            peak = max(ex.map(_chunk_peak, slices))
+    else:
+        peak = max(_chunk_peak(s) for s in slices)
+    return 20 * np.log10(max(peak, 1e-9))
+
+
+def spectrum_curve(x: np.ndarray, lo=20.0, hi=200.0, n=110):
+    f, p = _psd(x.mean(axis=1), 32768)
+    fr = np.geomspace(lo, hi, n)
+    return fr, 10 * np.log10(np.interp(fr, f, p) * (f[1] - f[0]) + 1e-20)
+
+
+def sub_purity(x: np.ndarray, lo: float, hi: float, wave: str = "sine", octave_2: float = 0.0) -> float:
+    """How much of the sub's energy (what a subwoofer low-passed near 100 Hz would play) sits in ONE
+    clean tone, frame by frame (400 ms frames). 1.0 = a pure sine; muddy, multi-frequency
+    bass scores much lower. For triangle/crunchy/2nd-harmonic waves their intentional harmonics count."""
+    mono = resample_poly(x.mean(axis=1), 1, 16)
+    fs = SR / 16
+    T = 0.4
+    W, hop, nfft = int(T * fs), int(0.2 * fs), 8192
+    mono = sosfiltfilt(butter(4, [max(8.0, lo * 0.6), 100.0], "band", fs=fs, output="sos"), mono)
+    win = np.hanning(W)
+    frames = np.lib.stride_tricks.sliding_window_view(mono, W)[::hop]
+    if len(frames) < 4:
+        return 1.0
+    P = np.abs(np.fft.rfft(frames * win, n=nfft, axis=1)) ** 2
+    f = np.fft.rfftfreq(nfft, 1 / fs)
+    band = (f >= max(8.0, lo * 0.6)) & (f <= 100.0)
+    Pb = P[:, band]; fb = f[band]
+    total = Pb.sum(axis=1)
+    tmax = float(total.max())
+    if tmax <= 1e-20:
+        return 1.0
+    keep = total >= 0.01 * tmax
+    pur = np.zeros(len(total))
+    for i in np.flatnonzero(keep):
+        fp = fb[int(np.argmax(Pb[i]))]
+        tol = max(0.12 * fp, 2.2 / T)                 # what a 400 ms Hann frame can resolve
+        m = np.abs(fb - fp) <= tol
+        if octave_2 > 0.1:
+            m |= np.abs(fb - 2 * fp) <= tol * 2
+        if wave != "sine":
+            for h in (3, 5):
+                m |= np.abs(fb - h * fp) <= tol * h
+        pur[i] = Pb[i][m].sum() / total[i]
+    return float(np.sum(pur[keep] * total[keep]) / np.sum(total[keep]))
+
+
+def measure(x: np.ndarray, lo: float, hi: float, xo: float = 120.0, mono_below: float | None = None,
+            need_true_peak: bool = True) -> dict:
+    mono = x.mean(axis=1)
+    ub_lo = hi * 1.2
+    sos = butter(2, mono_below or min(xo, 120), "low", fs=SR, output="sos")
+
+    def _side_mid():
+        mid = (x[:, 0] + x[:, 1]) * 0.5
+        side = (x[:, 0] - x[:, 1]) * 0.5
+        ml, sl = sosfiltfilt(sos, mid), sosfiltfilt(sos, side)
+        return 20 * np.log10((np.sqrt(np.mean(sl ** 2)) + 1e-12) / (np.sqrt(np.mean(ml ** 2)) + 1e-12))
+
+    if len(x) > SR * 5 and WORKERS >= 2:
+        with ThreadPoolExecutor(max_workers=3) as ex:
+            f_psd = ex.submit(_psd, mono)
+            f_sm = ex.submit(_side_mid)
+            f_tp = ex.submit(true_peak_db, x) if need_true_peak else None
+            f, p = f_psd.result()
+            sm_db = f_sm.result()
+            tp_db = f_tp.result() if f_tp is not None else None
+    else:
+        f, p = _psd(mono)
+        sm_db = _side_mid()
+        tp_db = true_peak_db(x) if need_true_peak else None
+
+    m = {
+        "sub_db": _band_db(f, p, lo, hi),                     # the window the subwoofer plays
+        "upper_db": _band_db(f, p, ub_lo, xo) if ub_lo < xo - 6 else None,   # bass above the window
+        "mud_db": _band_db(f, p, 160, 400),
+        "mid_db": _band_db(f, p, 400, 4000),
+        "high_db": _band_db(f, p, 4000, 12000),
+        "subsonic_db": _band_db(f, p, 5, lo * 0.8),
+        "side_over_mid_db": sm_db,
+        "dc": float(np.max(np.abs(x.mean(axis=0)))),
+        "clipped_samples": int(np.sum(np.abs(x) >= 0.9995)),
+        "true_peak_db": tp_db,
+        "peak_db": 20 * np.log10(float(np.max(np.abs(x))) + 1e-9),
+    }
+    return m
+
+
+# how far the sub window must stand above the bass just over it (harmonics of richer waves allowed)
+DOMINANCE_DB = {"sine": 12.0, "triangle": 9.0, "crunch": 6.0}
+
+
+def inspect(out: np.ndarray, ref: np.ndarray, p: dict, info: dict,
+            ref_cache: dict | None = None) -> dict:
+    """Compare finished `out` against the re-timed, un-rebassed `ref`."""
+    lo, hi = info["range"]
+    xo = info["crossover"]
+    mono_below = info.get("mono_below")
+    amount, limiter_gr_db = p["amount"], info["limiter_gr_db"]
+    rk = (len(ref), round(lo, 2), round(hi, 2), round(xo, 2))
+    cached_r = ref_cache.get(rk) if ref_cache is not None else None
+
+    with ThreadPoolExecutor(max_workers=3) as ex:
+        f_o = ex.submit(measure, out, lo, hi, xo, mono_below, True)
+        f_pur = ex.submit(sub_purity, out, lo, hi, p.get("wave", "sine"), float(p.get("octave_2", 0.0)))
+        f_r = None if cached_r is not None else ex.submit(measure, ref, lo, hi, xo, mono_below, False)
+        o = f_o.result()
+        pur = f_pur.result()
+        r = cached_r if cached_r is not None else f_r.result()
+    if ref_cache is not None and cached_r is None:
+        ref_cache[rk] = r
+
+    checks = []
+
+    def add(key, title, ok, value, need, hint):
+        checks.append({"key": key, "title": title, "pass": bool(ok), "value": value,
+                       "need": need, "hint": hint})
+
+    add("clipping", "No clipping", o["clipped_samples"] == 0,
+        f"{o['clipped_samples']} clipped samples", "0", "lower_ceiling")
+    add("true_peak", "True-peak headroom", o["true_peak_db"] <= -0.5,
+        f"{o['true_peak_db']:.2f} dBTP", "≤ -0.5 dBTP", "lower_ceiling")
+    add("distortion", "Sub undistorted (mains limiter load)", limiter_gr_db <= 6.0,
+        f"sub untouched; mains reduced up to {limiter_gr_db:.1f} dB", "≤ 6.0 dB", "less_drive")
+    # bass strength is judged relative to the mids (the balance a listener hears)
+    need_gain = 1.0 + 3.0 * min(amount, 1.0)
+    gain = (o["sub_db"] - o["mid_db"]) - (r["sub_db"] - r["mid_db"])
+    balance = o["sub_db"] - o["mid_db"]
+    add("bass_target", f"Bass lands in your {lo:.0f}–{hi:.0f} Hz window", gain >= need_gain or balance >= 9.0,
+        f"{gain:+.1f} dB vs mids", f"≥ {need_gain:+.1f} dB", "more_bass")
+    if o["upper_db"] is not None:
+        dom = o["sub_db"] - o["upper_db"]
+        need = DOMINANCE_DB.get(p.get("wave", "sine"), 12.0)
+        if p.get("octave_2", 0.0) > 0.15:
+            need = min(need, 9.0)
+        need -= (4.0 if p["upper_bass"] > 0.15 else 0.0)
+        add("sub_dominates", "Upper bass doesn't overpower the sub", dom >= need,
+            f"sub is {dom:+.1f} dB over {hi * 1.2:.0f}–{xo:.0f} Hz", f"≥ {need:.0f} dB", "less_upper")
+    need_p = {"sine": 0.80, "triangle": 0.72, "crunch": 0.65}.get(p.get("wave", "sine"), 0.8)
+    if p.get("sustain", 0.0) >= 0.4:
+        need_p = min(need_p, 0.72)
+    add("clean_tone", "Sub is a clean tone (not muddy)", pur >= need_p,
+        f"purity {pur:.2f} (1.00 = pure sine)", f"≥ {need_p:.2f}", "none")
+    o["purity"] = pur
+    mud = (o["mud_db"] - o["sub_db"]) - (r["mud_db"] - r["sub_db"])
+    add("muddiness", "No muddiness (160–400 Hz)", mud <= -0.5 or o["mud_db"] - o["sub_db"] <= -12,
+        f"{mud:+.1f} dB mud-to-sub vs original", "≤ -0.5 dB", "less_mud")
+    add("subsonic", "No wasted subsonic energy", (o["subsonic_db"] - o["sub_db"]) <= -14,
+        f"{o['subsonic_db'] - o['sub_db']:.1f} dB below {lo * 0.8:.0f} Hz", "≤ -14 dB", "raise_hp")
+    add("mono_sub", "Sub-bass centred", o["side_over_mid_db"] <= -20,
+        f"{o['side_over_mid_db']:.1f} dB side/mid", "≤ -20 dB", "none")
+    mid_drop = o["mid_db"] - r["mid_db"]
+    add("vocals", "Vocals & instruments not buried", mid_drop >= -6.0,
+        f"{mid_drop:+.1f} dB mids vs original", "≥ -6.0 dB", "less_bass")
+    hi_tilt = (o["high_db"] - o["mid_db"]) - (r["high_db"] - r["mid_db"])
+    add("clarity", "Highs stay crisp, no harshness", -3.0 <= hi_tilt <= 2.0,
+        f"{hi_tilt:+.1f} dB highs vs mids", "-3 … +2 dB", "none")
+    add("dc", "No DC offset", o["dc"] < 0.002, f"{o['dc']:.4f}", "< 0.002", "none")
+    return {"passed": all(c["pass"] for c in checks), "checks": checks, "out": o, "ref": r}
