@@ -39,12 +39,17 @@
 
 ## Screenshots
 
-Drop your live Waveform + VU and 20-Band RTA screenshots into [`docs/screenshots/`](docs/screenshots/) (for example `waveform-vu.png` and `rta-20band.png`) and link them here:
+### Live Waveform Oscilloscope & Full-Bandwidth VU
+![Live Waveform Oscilloscope & Full-Bandwidth VU](docs/screenshots/waveform-vu.png)
 
-```markdown
-![Waveform + VU](docs/screenshots/waveform-vu.png)
-![20-Band RTA](docs/screenshots/rta-20band.png)
-```
+### 20-Band Logarithmic RTA (`20 Hz – 20 kHz`)
+![20-Band Logarithmic RTA](docs/screenshots/rta-20band.png)
+
+### Full-Range Frequency Response & Before/After Bass Breakdown
+![Frequency Response & Before/After Bass Breakdown](docs/screenshots/response-breakdown.png)
+
+### Settings, 10 Cyberpunk Accent Themes & UI Scaling
+![Settings & Appearance Themes](docs/screenshots/settings-themes.png)
 
 ---
 
