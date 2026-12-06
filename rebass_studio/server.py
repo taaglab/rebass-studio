@@ -177,7 +177,10 @@ class Handler(BaseHTTPRequestHandler):
                 tune = float((q.get("tune") or ["30"])[0])
             except ValueError:
                 return self._json({"error": "bad numbers"}, 400)
-            return self._json(analyze.suggest(t["hist"], speed * 2.0 ** (semi / 12.0), tune))
+            sug = analyze.suggest(t["hist"], speed * 2.0 ** (semi / 12.0), tune)
+            best_lo = max(sug["options"], key=lambda o: o["fit"] or -1)["lo"] if sug["options"] else tune
+            sug["recommendation"] = analyze.recommend_style(t.get("profile"), best_lo)
+            return self._json(sug)
         m = re.match(r"^/api/jobs/([0-9a-f]{12})$", u.path)
         if m:
             job = S.jobs.get(m.group(1))
@@ -283,11 +286,16 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"error": str(e)}, 400)
         try:
             hist = analyze.note_histogram(x)
+            prof = analyze.profile_bassline(x)
         except Exception:                                       # analysis is a bonus, never a blocker
-            hist = None
-        S.tracks[tid] = {"path": str(path), "name": name, "hist": hist}
+            hist, prof = None, None
+        S.tracks[tid] = {"path": str(path), "name": name, "hist": hist, "profile": prof}
+        sug = analyze.suggest(hist) if hist is not None else None
+        if sug is not None:
+            best_lo = max(sug["options"], key=lambda o: o["fit"] or -1)["lo"] if sug["options"] else 25.0
+            sug["recommendation"] = analyze.recommend_style(prof, best_lo)
         return self._json({"track_id": tid, "name": name, "duration_s": len(x) / dsp.SR,
-                           "analysis": analyze.suggest(hist) if hist is not None else None})
+                           "analysis": sug})
 
     def _browse_folder(self, body):
         """Open a native OS folder picker when available; returns {path} or {cancelled/error}."""

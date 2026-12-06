@@ -137,6 +137,11 @@ class DspTests(unittest.TestCase):
         slowed = analyze.suggest(hist, 0.85, 27)
         self.assertNotEqual([o["landing"] for o in sug["options"]], [o["landing"] for o in slowed["options"]])
         self.assertIsNone(analyze.suggest(np.zeros_like(hist))["options"][0]["fit"])   # silence: safe defaults
+        prof = analyze.profile_bassline(self.ref)
+        self.assertFalse(prof["empty"])
+        rec = analyze.recommend_style(prof, 27)
+        self.assertIn(rec["preset"], presets.PRESETS)
+        self.assertIn("sustain", rec["params"]); self.assertIn("leveling", rec["params"])
 
     def test_suggestions_stay_in_subwoofer_territory_for_any_song(self):
         """Regression: a song whose bass lives at 60-90 Hz must not pull windows up to ~76 Hz."""

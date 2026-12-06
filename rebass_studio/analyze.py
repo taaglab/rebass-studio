@@ -8,9 +8,10 @@ and score candidate windows against it.
 from __future__ import annotations
 
 import numpy as np
-from scipy.signal import butter, sosfiltfilt
+from scipy.ndimage import maximum_filter1d, uniform_filter1d
+from scipy.signal import butter, resample_poly, sosfiltfilt
 
-from .dsp import SR
+from .dsp import SR, track_pitch
 
 LO_F, HI_F, STEP = 20.0, 200.0, 0.01            # histogram: log2 frequency bins, 0.01 octave wide
 EDGES = np.arange(np.log2(LO_F), np.log2(HI_F) + STEP, STEP)
@@ -114,3 +115,143 @@ def suggest(hist: np.ndarray, scale: float = 1.0, tune: float = 30.0) -> dict:
                         "fit": round(_fit(hist, scale, lo, hi) * 100),
                         "landing": f"{_name(f_top)} lands at {img:.0f} Hz"})
     return {"notes": notes, "options": options}
+
+
+def profile_bassline(x: np.ndarray, max_seconds: float = 150.0) -> dict:
+    """Measure rhythmic, dynamic, and pitch-glide traits of the track's bassline so we can
+    recommend a matching style preset and tailored synthesis parameters."""
+    n = len(x)
+    seg = int(max_seconds * SR)
+    if n > seg:
+        a = (n - seg) // 2
+        x = x[a:a + seg]
+    mono = x.mean(axis=1).astype(np.float64)
+    trk = sosfiltfilt(butter(2, [22, 180], "band", fs=SR, output="sos"), mono)
+    xd = resample_poly(trk, 1, 16)
+    fs = SR / 16
+    env = maximum_filter1d(np.abs(xd), size=max(3, int(0.030 * fs)))
+    env = uniform_filter1d(env, size=max(3, int(0.015 * fs)))
+    p95 = float(np.percentile(env, 95)) + 1e-12
+    p99 = float(np.percentile(env, 99)) + 1e-12
+    if p95 < 1e-5:
+        return {"empty": True}
+    active = env[env > 0.08 * p95]
+    duty = float(len(active) / max(1, len(env)))
+    rms_act = float(np.sqrt(np.mean(active ** 2))) + 1e-12
+    crest_db = float(20.0 * np.log10(p99 / rms_act))
+
+    # Median & 75th-percentile active note run lengths (staccato vs sustained 808)
+    hi_mask = env > 0.35 * p95
+    d = np.diff(hi_mask.astype(int), prepend=0, append=0)
+    starts = np.flatnonzero(d == 1)
+    ends = np.flatnonzero(d == -1)
+    durs_ms = (ends - starts) / fs * 1000.0
+    med_dur_ms = float(np.median(durs_ms)) if len(durs_ms) else 250.0
+    p75_dur_ms = float(np.percentile(durs_ms, 75)) if len(durs_ms) else 500.0
+
+    # Attack sharpness (kick-transient onset slope relative to body)
+    pos_slope = np.maximum(0.0, np.diff(env)) * fs
+    punch_ratio = float(np.percentile(pos_slope, 99) / p95)
+
+    # Pitch glide activity (fraction of consecutive voiced frames sliding 0.15–2.5 st)
+    _, f0, voiced = track_pitch(trk, xd=xd)
+    v_pair = voiced[:-1] & voiced[1:]
+    if np.any(v_pair):
+        steps_st = np.abs(12.0 * np.log2(np.maximum(f0[1:][v_pair], 1.0) / np.maximum(f0[:-1][v_pair], 1.0)))
+        glide_frac = float(np.mean((steps_st > 0.15) & (steps_st < 2.5)))
+    else:
+        glide_frac = 0.0
+
+    # Original sub (22-70 Hz) vs upper-bass (70-160 Hz) balance
+    sub_b = sosfiltfilt(butter(2, [22, 70], "band", fs=fs, output="sos"), xd)
+    up_b = sosfiltfilt(butter(2, [70, 160], "band", fs=fs, output="sos"), xd)
+    sub_ratio_db = float(20.0 * np.log10((np.sqrt(np.mean(sub_b ** 2)) + 1e-9) / (np.sqrt(np.mean(up_b ** 2)) + 1e-9)))
+    return {
+        "empty": False,
+        "duty": round(duty, 2),
+        "crest_db": round(crest_db, 1),
+        "med_dur_ms": round(med_dur_ms),
+        "p75_dur_ms": round(p75_dur_ms),
+        "punch_ratio": round(punch_ratio, 1),
+        "glide_frac": round(glide_frac, 2),
+        "sub_ratio_db": round(sub_ratio_db, 1),
+    }
+
+
+def recommend_style(profile: dict | None, best_lo: float = 25.0) -> dict | None:
+    """Turn a bassline profile into a recommended style preset + custom-tailored parameters."""
+    if not profile or profile.get("empty"):
+        return None
+    med_dur = float(profile["med_dur_ms"])
+    crest = float(profile["crest_db"])
+    punch_r = float(profile["punch_ratio"])
+    glide_f = float(profile["glide_frac"])
+    sub_db = float(profile["sub_ratio_db"])
+
+    # Tailored continuous parameters derived directly from the bassline's actual acoustics
+    # 1. Leveling: spiky high-crest tracks need firmer envelope leveling; already-flat tracks need less
+    leveling = int(round(np.clip(22.0 + (crest - 3.5) * 8.5, 25.0, 75.0)))
+    # 2. Sustain / overlap: follow the natural note hold length (staccato = 0%, long 808s = 30-55%)
+    if med_dur < 220:
+        sustain = 0
+    elif med_dur < 400:
+        sustain = int(round(np.clip((med_dur - 220) / 180.0 * 18.0, 0.0, 18.0)))
+    else:
+        sustain = int(round(np.clip(18.0 + (med_dur - 400) / 700.0 * 38.0, 18.0, 56.0)))
+    # 3. 808 punch: strong attack slope -> crisp pitch-drop transient; smooth attacks -> 0%
+    if punch_r >= 35.0:
+        punch = int(round(np.clip((punch_r - 28.0) * 2.2, 20.0, 50.0)))
+    elif punch_r >= 28.0:
+        punch = int(round(np.clip((punch_r - 25.0) * 2.0, 5.0, 18.0)))
+    else:
+        punch = 0
+    # 4. Pitch glide: tracks with noticeable bass bends get smoother portamento; stepped notes stay tight
+    if glide_f >= 0.14:
+        glide_ms = int(round(np.clip(35.0 + (glide_f - 0.14) * 450.0, 35.0, 110.0)))
+    elif glide_f >= 0.09:
+        glide_ms = int(round(np.clip(10.0 + (glide_f - 0.09) * 300.0, 10.0, 26.0)))
+    else:
+        glide_ms = 4
+    # 5. Subtle 2nd harmonic warmth if bass is upper-bass-dominant or tuned ultra-low
+    oct2 = 20 if (best_lo <= 22 or sub_db < -1.5) else 0
+    # 6. Sub level: keep 85% baseline, slightly gentler (80%) if very spiky/upper-heavy to protect vocals
+    amount = 80 if crest >= 7.5 else 85
+
+    # Choose the best matching headline style
+    if glide_f >= 0.15:
+        preset, style_name = "glide", "Glide Sub"
+        trait = f"gliding bass bends ({int(glide_f * 100)}% slide)"
+    elif med_dur >= 520 and punch_r < 34.0:
+        preset, style_name = "rolling", "Rolling 808"
+        trait = f"long sustained bass holds (~{int(med_dur)} ms notes)"
+    elif punch_r >= 36.0:
+        preset, style_name = "punch808", "808 Punch"
+        trait = f"snappy percussive attacks ({int(med_dur)} ms notes, high attack slope)"
+    elif oct2 > 0:
+        preset, style_name = "warm", "Warm Octave"
+        trait = f"upper-bass heavy source ({sub_db:+.1f} dB sub/upper)"
+    else:
+        preset, style_name = "smooth", "Smooth Sub"
+        trait = f"clean balanced bassline (~{int(med_dur)} ms notes, {crest:.1f} dB crest)"
+
+    reason = (
+        f"Detected {trait}. Tailored: {amount}% sub, {sustain}% overlap, "
+        f"{punch}% punch, {leveling}% leveling, {glide_ms} ms glide"
+        + (f", {oct2}% 2nd harmonic." if oct2 else ".")
+    )
+    return {
+        "preset": preset,
+        "style_name": style_name,
+        "reason": reason,
+        "params": {
+            "wave": "sine",
+            "amount": amount,
+            "sustain": sustain,
+            "punch": punch,
+            "leveling": leveling,
+            "glide_ms": glide_ms,
+            "octave_2": oct2,
+            "upper_bass": 0,
+        },
+        "profile": profile,
+    }

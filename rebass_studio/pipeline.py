@@ -98,12 +98,14 @@ def run(src: str, out_dir: str, params: dict, fmt: str, log: Callable[[str], Non
     score, bn, bp, rep = best
     log("Preparing before/after bass comparison")
     prev = os.path.join(out_dir, "original.wav")
-    with ThreadPoolExecutor(max_workers=3) as ex:
-        f_b = ex.submit(qa.spectrum_curve, orig, 14.0, 200.0, 120)
-        f_a = ex.submit(qa.spectrum_curve, best_decoded, 14.0, 200.0, 120)
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        f_b = ex.submit(qa.spectrum_curve, orig, 20.0, 20000.0, 180)
+        f_a = ex.submit(qa.spectrum_curve, best_decoded, 20.0, 20000.0, 180)
+        f_s = ex.submit(qa.bass_comparison, orig, best_decoded, best_info["range"][0], best_info["range"][1])
         f_w = ex.submit(dsp.write_audio, prev, dsp.to_pcm16(orig, dither=False), "wav")
         fr, before = f_b.result()
         _, after = f_a.result()
+        bass_sum = f_s.result()
         f_w.result()
     ref_db = float(max(before.max(), after.max()))
     rms = lambda a: 20 * np.log10(float(np.sqrt(np.mean(a.astype(np.float64) ** 2))) + 1e-9)
@@ -118,5 +120,7 @@ def run(src: str, out_dir: str, params: dict, fmt: str, log: Callable[[str], Non
         "curve": {"hz": [round(float(v), 2) for v in fr],
                   "before": [round(float(v - ref_db), 2) for v in before],
                   "after": [round(float(v - ref_db), 2) for v in after]},
+        "summary": bass_sum,
+        "purity": round(float(rep["out"].get("purity", 0.0)) * 100.0, 1),
         "peak_db": rep["out"]["true_peak_db"], "loudness": loud, "output": out_path, "original": prev,
     }

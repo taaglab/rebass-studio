@@ -36,10 +36,64 @@ def true_peak_db(x: np.ndarray) -> float:
     return 20 * np.log10(max(peak, 1e-9))
 
 
-def spectrum_curve(x: np.ndarray, lo=20.0, hi=200.0, n=110):
+def spectrum_curve(x: np.ndarray, lo=20.0, hi=20000.0, n=180):
     f, p = _psd(x.mean(axis=1), 32768)
+    df = f[1] - f[0]
     fr = np.geomspace(lo, hi, n)
-    return fr, 10 * np.log10(np.interp(fr, f, p) * (f[1] - f[0]) + 1e-20)
+    # Use log-bin average for wide spans (smooth treble) and interp where bins are finer than df
+    ratio = (hi / lo) ** (0.5 / max(1, n - 1))
+    vals = np.empty(n, dtype=np.float64)
+    for i, fc in enumerate(fr):
+        m = (f >= fc / ratio) & (f <= fc * ratio)
+        vals[i] = float(np.mean(p[m])) if np.any(m) else float(np.interp(fc, f, p))
+    return fr, 10 * np.log10(vals * df + 1e-20)
+
+
+_NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+
+
+def _hz_to_note(hz: float) -> str:
+    if hz <= 1.0:
+        return "—"
+    m = int(round(69 + 12 * np.log2(hz / 440.0)))
+    return f"{_NOTES[m % 12]}{m // 12 - 1}"
+
+
+def bass_comparison(orig: np.ndarray, out: np.ndarray, lo: float, hi: float) -> dict:
+    """Summarize before-vs-after bass frequency placement and energy shares for the Response panel."""
+    fo, po = _psd(orig.mean(axis=1), 32768)
+    fa, pa = _psd(out.mean(axis=1), 32768)
+
+    def _stats(f, p):
+        bass_m = (f >= 16.0) & (f <= 160.0)
+        win_m = (f >= lo) & (f <= hi)
+        above_m = (f > hi * 1.15) & (f <= 160.0)
+        sub_m = (f >= 16.0) & (f < lo * 0.85)
+        pb = p[bass_m]; fb = f[bass_m]
+        tot = float(np.sum(pb)) + 1e-20
+        # Predominant peak & energy-weighted centroid
+        pk_hz = float(fb[int(np.argmax(pb))]) if len(fb) else 0.0
+        ctr_hz = float(np.sum(fb * pb) / tot)
+        # Top 3 distinct frequency peaks (separated by >= 12% in Hz)
+        order = np.argsort(pb)[::-1]
+        peaks = []
+        for idx in order:
+            hz = float(fb[idx])
+            if all(abs(hz - prev) / max(hz, prev) > 0.14 for prev in peaks):
+                peaks.append(hz)
+            if len(peaks) >= 3:
+                break
+        return {
+            "peak_hz": round(pk_hz, 1),
+            "peak_note": _hz_to_note(pk_hz),
+            "centroid_hz": round(ctr_hz, 1),
+            "window_pct": round(float(np.sum(p[win_m]) / tot) * 100.0, 1),
+            "upper_pct": round(float(np.sum(p[above_m]) / tot) * 100.0, 1),
+            "subsonic_pct": round(float(np.sum(p[sub_m]) / tot) * 100.0, 1),
+            "top_peaks": [{"hz": round(h, 1), "note": _hz_to_note(h)} for h in peaks],
+        }
+
+    return {"before": _stats(fo, po), "after": _stats(fa, pa)}
 
 
 def sub_purity(x: np.ndarray, lo: float, hi: float, wave: str = "sine", octave_2: float = 0.0) -> float:

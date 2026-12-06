@@ -186,7 +186,27 @@ main{
   margin:0 0 6px;padding-bottom:4px;border-bottom:1px solid var(--border-sub);
 }
 .mod-hd.clickable{cursor:pointer;user-select:none}
-.mod-hd.clickable:hover h2{color:var(--neon)}
+.mod-hd.clickable:hover .collapse-btn,.sub-hd.clickable:hover .collapse-btn{
+  background:var(--neon);color:var(--on-accent);border-color:var(--neon);
+}
+.collapse-btn{
+  display:inline-flex;align-items:center;gap:4px;
+  font-family:var(--mono);font-size:.62rem;font-weight:800;letter-spacing:.08em;
+  color:var(--white);background:var(--neon-tint-hi);border:1px solid var(--neon);
+  padding:2px 7px;cursor:pointer;line-height:1.15;flex-shrink:0;
+  clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px);
+  transition:background .14s,color .14s;
+}
+.collapse-btn .tri{display:inline-block;width:auto;color:inherit;font-size:.76rem}
+.smart-match-btn{
+  display:inline-flex;align-items:center;gap:5px;border:1px solid var(--neon);
+  background:var(--neon-tint-hi);color:var(--white);cursor:pointer;
+  padding:2px 8px;font-family:var(--mono);font-size:.62rem;font-weight:800;letter-spacing:.06em;
+  clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px);
+  transition:background .14s,color .14s,filter .14s;
+}
+.smart-match-btn:hover{background:var(--neon);color:var(--on-accent);filter:drop-shadow(0 0 6px var(--neon))}
+.smart-match-btn.applied{background:var(--neon);color:var(--on-accent)}
 .mod-hd h2{
   margin:0;font-family:var(--disp);font-size:.72rem;font-weight:800;
   letter-spacing:.16em;text-transform:uppercase;color:var(--white);
@@ -393,18 +413,16 @@ main{
 #go.busy{animation:rebassPulse .95s ease-in-out infinite}
 @keyframes rebassPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
 
-/* ---- Right Column Flex Hierarchy ---- */
+/* ---- Right Column Flex Hierarchy (Unified 3-Tab OSC-04 + Roomier AB-05) ---- */
 .col-right{min-height:0}
 #results{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:var(--gap)}
 .hud-tel{flex:0 0 auto}
-.hud-mon{flex:.85 1 0;min-height:110px;max-height:165px}
-.hud-osc{flex:2.2 1 0;min-height:210px}
+.hud-osc{flex:1 1 0;min-height:240px}
 @media(max-height:820px) and (min-width:1080px){
-  .hud-mon{min-height:94px;max-height:130px}
-  .hud-osc{min-height:178px}
+  .hud-osc{min-height:205px}
 }
 .hud-ab,.hud-qa,.hud-exp{flex:0 0 auto}
-.hud-mon .hud-in,.hud-osc .hud-in{display:flex;flex-direction:column}
+.hud-osc .hud-in{display:flex;flex-direction:column}
 /* Always keep display glass dark so neon traces pop even in Light Mode */
 .glass-bay{
   flex:1 1 0;min-height:0;background:var(--glass);border:1px solid var(--border);
@@ -436,15 +454,15 @@ main{
 @keyframes stflash{0%{color:var(--neon)}100%{color:var(--white)}}
 @keyframes ledBlink{0%,100%{opacity:1}50%{opacity:.2}}
 
-/* ---- A/B Monitor Deck + Volume Control ---- */
-.ab-deck{display:grid;grid-template-columns:1fr auto 1fr;gap:7px;align-items:stretch}
+/* ---- Roomier A/B Monitor Deck + Bigger Play Button & Volume Control ---- */
+.ab-deck{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
 @media(max-width:640px){.ab-deck{grid-template-columns:1fr}}
-.ab-col{display:flex;flex-direction:column;gap:4px;min-width:0}
-.ab-col-top{display:flex;align-items:center;justify-content:space-between;min-height:22px}
-.slot-top-lbl{font-family:var(--disp);font-size:.6rem;font-weight:700;letter-spacing:.1em;color:var(--label)}
+.ab-col{display:flex;flex-direction:column;gap:5px;min-width:0}
+.ab-col-top{display:flex;align-items:center;justify-content:space-between;min-height:26px}
+.slot-top-lbl{font-family:var(--disp);font-size:.66rem;font-weight:700;letter-spacing:.1em;color:var(--label)}
 .pass-pill{
-  font-family:var(--mono);font-size:.6rem;font-weight:800;color:var(--ok);
-  border:1px solid rgba(34,229,139,.5);background:rgba(34,229,139,.1);padding:1px 5px;
+  font-family:var(--mono);font-size:.64rem;font-weight:800;color:var(--ok);
+  border:1px solid rgba(34,229,139,.5);background:rgba(34,229,139,.1);padding:2px 6px;
 }
 .pass-pill.warn{color:var(--warn);border-color:rgba(255,176,32,.5);background:rgba(255,176,32,.1)}
 .ch-btn{
@@ -454,8 +472,8 @@ main{
 .ch-btn:disabled{opacity:.48;cursor:not-allowed}
 .ch-btn.active{background:var(--neon)}
 .ch-btn-in{
-  background:var(--void);color:var(--white);padding:2px 7px;
-  font-family:var(--mono);font-size:.66rem;font-weight:700;letter-spacing:.05em;
+  background:var(--void);color:var(--white);padding:4px 9px;
+  font-family:var(--mono);font-size:.7rem;font-weight:700;letter-spacing:.05em;
   clip-path:polygon(3.5px 0,100% 0,100% calc(100% - 3.5px),calc(100% - 3.5px) 100%,0 100%,0 3.5px);
 }
 .ch-btn.active .ch-btn-in{background:var(--neon-tint-hi)}
@@ -465,7 +483,7 @@ main{
 }
 .slot-shell.on{background:var(--neon);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--neon) 40%,transparent))}
 .slot-in{
-  height:100%;background:var(--void);padding:5px 8px;position:relative;overflow:hidden;
+  height:100%;background:var(--void);padding:9px 11px;position:relative;overflow:hidden;
   clip-path:polygon(calc(var(--cut-sm) - .5px) 0,100% 0,100% calc(100% - var(--cut-sm) + .5px),calc(100% - var(--cut-sm) + .5px) 100%,0 100%,0 calc(var(--cut-sm) - .5px));
 }
 .slot-shell.on .slot-in{background:var(--neon-tint-hi)}
@@ -475,15 +493,15 @@ main{
   animation:slotSweep .45s ease-out forwards;pointer-events:none;
 }
 @keyframes slotSweep{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
-.slot-hdr{display:flex;align-items:center;justify-content:space-between;gap:4px}
-.slot-tag{font-family:var(--disp);font-size:.64rem;font-weight:800;letter-spacing:.1em;color:var(--label);display:flex;align-items:center;gap:5px}
+.slot-hdr{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.slot-tag{font-family:var(--disp);font-size:.7rem;font-weight:800;letter-spacing:.1em;color:var(--label);display:flex;align-items:center;gap:6px}
 .slot-shell.on .slot-tag{color:var(--white)}
-.led-dot{width:7px;height:7px;border-radius:50%;background:var(--border);display:inline-block}
+.led-dot{width:8px;height:8px;border-radius:50%;background:var(--border);display:inline-block}
 .slot-shell.on .led-dot{background:var(--neon);box-shadow:0 0 8px var(--neon)}
-.slot-state{font-family:var(--mono);font-size:.58rem;font-weight:700;color:var(--muted)}
+.slot-state{font-family:var(--mono);font-size:.62rem;font-weight:700;color:var(--muted)}
 .slot-shell.on .slot-state{color:var(--neon)}
-.slot-desc{margin-top:2px;font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.slot-sub{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.64rem;color:var(--label)}
+.slot-desc{margin-top:4px;font-family:var(--mono);font-size:.82rem;font-weight:800;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot-sub{margin-top:2px;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.7rem;color:var(--label)}
 
 .ab-bridge{display:flex;align-items:flex-end;justify-content:center}
 .bridge-btn{
@@ -492,59 +510,68 @@ main{
 }
 .bridge-btn:disabled{background:var(--border);opacity:.38;cursor:not-allowed}
 .bridge-in{
-  background:var(--neon-tint-hi);padding:6px 8px;display:flex;flex-direction:column;align-items:center;gap:1px;
+  background:var(--neon-tint-hi);padding:10px 11px;display:flex;flex-direction:column;align-items:center;gap:2px;
   clip-path:polygon(calc(var(--cut-sm) - .5px) 0,100% 0,100% calc(100% - var(--cut-sm) + .5px),calc(100% - var(--cut-sm) + .5px) 100%,0 100%,0 calc(var(--cut-sm) - .5px));
 }
 .bridge-btn:hover:not(:disabled) .bridge-in{background:var(--neon)}
-.bridge-in b{font-family:var(--disp);font-size:.64rem;font-weight:800;letter-spacing:.06em;color:var(--white);white-space:nowrap}
-.bridge-in small{font-family:var(--mono);font-size:.56rem;color:var(--label);white-space:nowrap}
+.bridge-in b{font-family:var(--disp);font-size:.7rem;font-weight:800;letter-spacing:.06em;color:var(--white);white-space:nowrap}
+.bridge-in small{font-family:var(--mono);font-size:.6rem;color:var(--label);white-space:nowrap}
 .bridge-btn:hover:not(:disabled) .bridge-in b,.bridge-btn:hover:not(:disabled) .bridge-in small{color:var(--on-accent)}
 
 .transport{
-  margin-top:6px;padding-top:6px;border-top:1px solid var(--border-sub);
-  display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+  margin-top:9px;padding-top:9px;border-top:1px solid var(--border-sub);
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
 }
 .play-shell{
-  background:var(--border-hi);padding:1px;border:0;cursor:pointer;
-  clip-path:polygon(var(--cut-sm) 0,100% 0,100% calc(100% - var(--cut-sm)),calc(100% - var(--cut-sm)) 100%,0 100%,0 var(--cut-sm));
+  background:var(--neon);padding:1.5px;border:0;cursor:pointer;
+  clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);
+  filter:drop-shadow(0 0 6px color-mix(in srgb,var(--neon) 35%,transparent));
+  transition:filter .14s,transform .08s;
 }
-.play-shell.playing{background:var(--neon)}
+.play-shell:hover{filter:drop-shadow(0 0 10px var(--neon))}
+.play-shell:active{transform:translateY(1px)}
+.play-shell.playing{filter:drop-shadow(0 0 12px var(--neon))}
 .play-in{
-  background:var(--void);color:var(--white);padding:4px 9px;min-width:5.8em;
-  font-family:var(--disp);font-size:.68rem;font-weight:800;letter-spacing:.09em;
+  background:var(--void);color:var(--white);padding:9px 16px;min-width:7.8em;
+  font-family:var(--disp);font-size:.86rem;font-weight:900;letter-spacing:.12em;
   display:flex;align-items:center;justify-content:center;
-  clip-path:polygon(calc(var(--cut-sm) - .5px) 0,100% 0,100% calc(100% - var(--cut-sm) + .5px),calc(100% - var(--cut-sm) + .5px) 100%,0 100%,0 calc(var(--cut-sm) - .5px));
+  clip-path:polygon(5.5px 0,100% 0,100% calc(100% - 5.5px),calc(100% - 5.5px) 100%,0 100%,0 5.5px);
 }
-.play-shell.playing .play-in{background:var(--neon-tint-hi)}
-.scrub-wrap{flex:1;min-width:100px;position:relative;display:flex;align-items:center;height:20px;cursor:pointer}
-.scrub-track{width:100%;height:5px;background:var(--void);border:1px solid var(--border);position:relative;overflow:hidden}
-#scrubFill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--neon)}
+.play-shell.playing .play-in{background:var(--neon);color:var(--on-accent)}
+.scrub-wrap{flex:1;min-width:130px;position:relative;display:flex;align-items:center;height:30px;cursor:pointer}
+.scrub-track{width:100%;height:8px;background:var(--void);border:1px solid var(--border-hi);position:relative;overflow:hidden}
+#scrubFill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--neon);box-shadow:0 0 8px color-mix(in srgb,var(--neon) 55%,transparent)}
 #seek{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
 #scrubTip{
   position:absolute;bottom:100%;margin-bottom:4px;transform:translateX(-50%);
   background:var(--panel);border:1px solid var(--neon);color:var(--white);
-  font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.64rem;
-  padding:1px 5px;pointer-events:none;opacity:0;transition:opacity .1s;white-space:nowrap;
+  font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.68rem;
+  padding:2px 6px;pointer-events:none;opacity:0;transition:opacity .1s;white-space:nowrap;
 }
 .scrub-wrap:hover #scrubTip{opacity:1}
-.timecode{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.7rem;font-weight:700;color:var(--white);min-width:6.6em;text-align:right}
+.timecode{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.78rem;font-weight:800;color:var(--white);min-width:7.2em;text-align:right}
 
-/* Compact Volume Control in Transport */
-.vol-wrap{display:inline-flex;align-items:center;gap:5px}
+/* Volume Control in Transport */
+.vol-wrap{display:inline-flex;align-items:center;gap:6px}
 #muteBtn{
-  width:24px;height:24px;border:1px solid var(--border-hi);background:var(--void);color:var(--white);
+  width:28px;height:28px;border:1px solid var(--border-hi);background:var(--void);color:var(--white);
   cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;
 }
 #muteBtn:hover{border-color:var(--neon);color:var(--neon)}
 #muteBtn.muted{border-color:var(--neon);background:var(--neon-tint-hi);color:var(--neon)}
-#muteBtn svg{width:14px;height:14px}
+#muteBtn svg{width:15px;height:15px}
 .vol-track{
-  width:68px;height:14px;position:relative;cursor:ew-resize;touch-action:none;
-  background:var(--void);border:1px solid var(--border);display:flex;align-items:center;
+  width:92px;height:24px;position:relative;cursor:ew-resize;touch-action:none;
+  background:var(--void);border:1px solid var(--border-hi);display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
 }
 .vol-track:hover{border-color:var(--neon)}
-#volFill{position:absolute;left:1px;top:2px;bottom:2px;width:100%;background:var(--neon);pointer-events:none}
-#volPct{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.66rem;font-weight:700;color:var(--label);min-width:2.8em;text-align:right}
+#volFill{position:absolute;left:1px;top:2px;bottom:2px;width:calc(100% - 2px);background:var(--neon);pointer-events:none}
+#volPct{
+  position:relative;z-index:2;font-family:var(--mono);font-variant-numeric:tabular-nums;
+  font-size:.7rem;font-weight:900;color:#FFFFFF;pointer-events:none;
+  text-shadow:0 0 4px #000,0 1px 2px #000;letter-spacing:.04em;
+}
 
 .hw-toggle{display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-family:var(--mono);font-size:.66rem;color:var(--label)}
 .hw-toggle input{accent-color:var(--neon);margin:0;cursor:pointer}
@@ -693,18 +720,12 @@ kbd{background:var(--void);border:1px solid var(--border-hi);color:var(--white);
     <span class="logo-plate">
       <img id="headerLogo" src="/assets/rebass_studio_logo_cropped.png" alt="Rebass Studio">
     </span>
-    <span class="ver-tag" id="verBadge">v3.5.0</span>
+    <span class="ver-tag" id="verBadge">v3.5.1</span>
   </div>
   <div class="sp"></div>
   <span class="telemetry-tag">PURE-SINE SUBWOOFER RESYNTHESIS</span>
   <div class="scale-bar">
-    <span class="scale-lbl">SCALE</span>
-    <div class="seg-hw" id="scaleSeg">
-      <button data-sc="0.85" data-tip-title="UI Scale · 85%" data-tip="Compact 85% HUD density for smaller screens.">85%</button>
-      <button data-sc="1" class="on" data-tip-title="UI Scale · 100%" data-tip="Standard 100% HUD scale designed for 1080p, 900p, and 768p displays.">100%</button>
-      <button data-sc="1.15" data-tip-title="UI Scale · 115%" data-tip="Enlarged 115% HUD scale for high-DPI monitors or easier touch use.">115%</button>
-    </div>
-    <button id="settingsBtn" aria-label="Settings and Appearance" data-tip-title="Settings & Appearance" data-tip="Switch between Dark and Light mode, choose from 10 accent colors, and toggle hover tooltips.">
+    <button id="settingsBtn" aria-label="Settings and Appearance" data-tip-title="Settings & Appearance" data-tip="Switch Dark/Light mode, UI Scale (85%/100%/115%), 10 accent colors, and hover tooltips.">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="3.2"/>
         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
@@ -747,7 +768,10 @@ kbd{background:var(--void);border:1px solid var(--border-hi);color:var(--white);
         </div>
 
         <div>
-          <div class="sub-hd"><span>Style Presets</span><small>Pure-Oscillator Profiles</small></div>
+          <div class="sub-hd">
+            <span>Style Presets</span>
+            <button id="smartMatchBtn" class="smart-match-btn hide" data-tip-title="Auto Track Style" data-tip="Analyzes this song's bassline note duration, attack punch, dynamics, and pitch slides to dial in custom synthesis settings automatically.">★ AUTO</button>
+          </div>
           <div class="presets" id="presets"></div>
         </div>
 
@@ -768,7 +792,10 @@ kbd{background:var(--void);border:1px solid var(--border-hi);color:var(--white);
 
         <div>
           <div class="sub-hd clickable" id="advToggle" tabindex="0" data-tip-title="Collapse / Expand Advanced Matrix" data-tip="Click to hide or show the 9 advanced synthesis faders. Collapsing gives the Tuning, Sub Window, Style, and Waveform controls extra breathing room.">
-            <span><i class="tri" id="advTri">▾</i>Advanced Synthesis Matrix</span>
+            <span style="display:inline-flex;align-items:center;gap:7px">
+              <span class="collapse-btn" id="advBtn"><i class="tri" id="advTri">▾</i><span id="advBtnTxt">HIDE</span></span>
+              <span>Advanced Synthesis Matrix</span>
+            </span>
             <span class="adv-badge hide" id="advBadge">9 CONTROLS</span>
             <small id="advHint">Dbl-Click Label = Reset</small>
           </div>
@@ -796,32 +823,17 @@ kbd{background:var(--void);border:1px solid var(--border-hi);color:var(--white);
     </section>
 
     <div id="results" class="hide">
-      <section class="hud hud-mon">
-        <div class="hud-in">
-          <div class="mod-hd">
-            <h2><b>MON-03</b> // LOW-END RESPONSE (14–200 Hz)</h2>
-            <div class="legend-inline">
-              <span><i style="background:#8A3040"></i>Orig</span>
-              <span><i style="background:var(--neon);box-shadow:0 0 6px var(--neon)"></i>Slot B</span>
-              <span class="mod-meta" id="chartNote"></span>
-            </div>
-          </div>
-          <div class="glass-bay" data-tip-title="Before vs After Low-End Response" data-tip="Static 14–200 Hz spectrum comparing the original track (dim trace) against your latest Slot B rebass (bright accent trace). The shaded band marks your active sub window.">
-            <div class="canvas-box"><canvas id="chart"></canvas></div>
-          </div>
-        </div>
-      </section>
-
       <section class="hud neon hud-osc">
         <div class="hud-in">
           <div class="mod-hd">
             <h2 id="oscTitle"><b>OSC-04</b> // LIVE WAVEFORM &amp; FULL-BANDWIDTH VU</h2>
             <div class="seg-hw" id="visMode">
               <button data-m="wavevu" class="on" data-tip-title="Waveform + VU Mode" data-tip="Massive zero-crossing-locked live waveform oscilloscope on top with full-bandwidth (20 Hz–20 kHz) stereo VU & peak meters underneath.">WAVEFORM + VU</button>
-              <button data-m="rta" data-tip-title="20-Band Logarithmic RTA" data-tip="Real-time 20-band logarithmic frequency analyzer (20 Hz–16 kHz, 8192-pt FFT) with falling & fading peak-hold caps and active sub-window highlight.">20-BAND RTA</button>
+              <button data-m="rta" data-tip-title="20-Band Logarithmic RTA (20 Hz–20 kHz)" data-tip="Real-time 20-band logarithmic frequency analyzer (20 Hz–20 kHz, 8192-pt FFT) with falling & fading peak-hold caps and active sub-window highlight.">20-BAND RTA</button>
+              <button data-m="response" data-tip-title="Full-Range Response (20 Hz–20 kHz)" data-tip="Before vs After full-range frequency response curve (20 Hz to 20 kHz) comparing the original track against your latest Slot B rebass with your active sub window shaded.">RESPONSE</button>
             </div>
           </div>
-          <div class="glass-bay" data-tip-title="Live Oscilloscope & 20-Band RTA" data-tip="Real-time audio display tapped pre-volume so lowering playback volume or muting never shrinks the live visuals.">
+          <div class="glass-bay" data-tip-title="Live Display Bay" data-tip="Switch between real-time Waveform + Full-Bandwidth VU, 20-Band Logarithmic RTA, and Before vs After 20 Hz–20 kHz Frequency Response.">
             <div class="canvas-box"><canvas id="oscCanvas"></canvas></div>
           </div>
         </div>
@@ -881,14 +893,13 @@ kbd{background:var(--void);border:1px solid var(--border-hi);color:var(--white);
               </button>
               <div class="vol-track" id="volTrack" tabindex="0" role="slider" aria-label="Playback volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" data-tip-title="Playback Monitor Volume" data-tip="Adjusts audition volume (0–100%) via drag, click, or mouse wheel (±2%). Connected after the analyser tap so live meters stay full-scale.">
                 <i id="volFill"></i>
+                <span id="volPct">100%</span>
               </div>
-              <span id="volPct">100%</span>
             </div>
 
             <label class="hw-toggle" data-tip-title="Match Loudness" data-tip="Equalizes RMS playback volume between Slot A and Slot B for unbiased comparison. Does not alter exported audio.">
               <input type="checkbox" id="match" checked> Match
             </label>
-            <span class="keycaps"><kbd>A</kbd><kbd>B</kbd><kbd>SPC</kbd></span>
           </div>
           <audio id="aA" preload="auto"></audio><audio id="aB" preload="auto"></audio>
         </div>
@@ -896,8 +907,11 @@ kbd{background:var(--void);border:1px solid var(--border-hi);color:var(--white);
 
       <section class="hud hud-qa" id="qaPanel">
         <div class="hud-in">
-          <div class="mod-hd clickable" id="qaToggle" tabindex="0" data-tip-title="Collapse / Expand Diagnostics" data-tip="Click to fold the 12-LED matrix while keeping the pass summary visible—giving the Live Waveform and 20-Band RTA extra vertical space.">
-            <h2><i class="tri" id="qaTri">▾</i><b>QA-06</b> // DIAGNOSTICS</h2>
+          <div class="mod-hd clickable" id="qaToggle" tabindex="0" data-tip-title="Collapse / Expand Diagnostics" data-tip="Click to fold the 12-LED matrix while keeping the pass summary visible—giving the Live Display Bay extra vertical space.">
+            <h2>
+              <span class="collapse-btn" id="qaBtn"><i class="tri" id="qaTri">▾</i><span id="qaBtnTxt">HIDE</span></span>
+              <b>QA-06</b> // DIAGNOSTICS
+            </h2>
             <span class="verdict" id="verdict"></span>
             <span class="mod-meta" id="verdictSub"></span>
           </div>
@@ -946,6 +960,14 @@ kbd{background:var(--void);border:1px solid var(--border-hi);color:var(--white);
         <div class="seg-hw" id="themeSeg" style="width:100%">
           <button data-th="dark" class="on" style="flex:1;padding:6px" data-tip-title="Dark Mode" data-tip="True pitch-black cyberpunk console surfaces with high-voltage neon illumination.">DARK MODE</button>
           <button data-th="light" style="flex:1;padding:6px" data-tip-title="Light Mode" data-tip="Clean high-contrast industrial off-white console while keeping display glass bays dark for legible waveforms and RTA.">LIGHT MODE</button>
+        </div>
+      </div>
+      <div class="m-sec">
+        <span class="m-lbl">UI Scale</span>
+        <div class="seg-hw" id="scaleSeg" style="width:100%">
+          <button data-sc="0.85" style="flex:1;padding:6px" data-tip-title="UI Scale · 85%" data-tip="Compact 85% HUD density for smaller screens.">85% COMPACT</button>
+          <button data-sc="1" class="on" style="flex:1;padding:6px" data-tip-title="UI Scale · 100%" data-tip="Standard 100% HUD scale designed for 1080p, 900p, and 768p displays.">100% STANDARD</button>
+          <button data-sc="1.15" style="flex:1;padding:6px" data-tip-title="UI Scale · 115%" data-tip="Enlarged 115% HUD scale for high-DPI monitors or easier touch use.">115% LARGE</button>
         </div>
       </div>
       <div class="m-sec">
@@ -1172,8 +1194,10 @@ document.addEventListener("wheel",hideTip,{passive:true});
 function applyCollapsibles(){
   $("#qaPanel").classList.toggle("collapsed",!!prefs.qaCollapsed);
   $("#qaTri").textContent=prefs.qaCollapsed?"▸":"▾";
+  $("#qaBtnTxt").textContent=prefs.qaCollapsed?"SHOW":"HIDE";
   $("#dspPanel").classList.toggle("advanced-collapsed",!!prefs.advCollapsed);
   $("#advTri").textContent=prefs.advCollapsed?"▸":"▾";
+  $("#advBtnTxt").textContent=prefs.advCollapsed?"SHOW":"HIDE";
   $("#advBadge").classList.toggle("hide",!prefs.advCollapsed);
   $("#advHint").classList.toggle("hide",!!prefs.advCollapsed);
   requestAnimationFrame(()=>resyncAllCanvases());
@@ -1417,6 +1441,7 @@ async function init(){
 }
 function pickApproach(k,quiet){
   approach=k;const p=S.presets[k].params;
+  $("#smartMatchBtn").classList.remove("applied");
   setWave(p.wave);
   setVal("su",Math.round((p.sustain??0)*100),false);
   setVal("punch",Math.round((p.punch??0)*100),false);
@@ -1484,10 +1509,38 @@ const WIN_TIPS={
   punchy:"Starts slightly higher above your tuning for tighter upper-sub punch.",
 };
 function bestOf(a){return a.options.reduce((m,o)=>(o.fit??-1)>(m.fit??-1)?o:m,a.options[0])}
+let lastRec=null;
+function showRecommendation(rec){
+  lastRec=rec||null;
+  const btn=$("#smartMatchBtn");
+  if(!rec){btn.classList.add("hide");return}
+  btn.classList.remove("hide","applied");
+  btn.textContent=`★ AUTO: ${rec.style_name.toUpperCase()}`;
+  btn.setAttribute("data-tip-title",`Auto Style · ${rec.style_name}`);
+  btn.setAttribute("data-tip",rec.reason+" Click to apply these tailored numbers to your faders.");
+}
+$("#smartMatchBtn").onclick=()=>{
+  if(!lastRec)return;
+  const p=lastRec.params;
+  approach=null;
+  setWave(p.wave||"sine");
+  setVal("am",p.amount,false);
+  setVal("su",p.sustain,false);
+  setVal("punch",p.punch,false);
+  setVal("lev",p.leveling,false);
+  setVal("glide",p.glide_ms,false);
+  setVal("oct2",p.octave_2,false);
+  setVal("ub",p.upper_bass,false);
+  updatePresetHighlight();
+  syncSub(true);
+  $("#smartMatchBtn").classList.add("applied");
+  setStatus(`Applied Auto Style (${lastRec.style_name}): ${lastRec.reason}`,false);
+};
 function showSuggestions(a,reset){
   sug=a;const box=$("#chips");box.replaceChildren();
-  if(!a){$("#sugNote").textContent="Set Lowest / Highest manually";return}
+  if(!a){$("#sugNote").textContent="Set Lowest / Highest manually";showRecommendation(null);return}
   if(reset){userPick=null;manual=false}
+  showRecommendation(a.recommendation||null);
   $("#sugNote").textContent=a.notes.length?"Bass notes: "+a.notes.map(n=>n.name).join(", "):"Pick a window";
   const best=bestOf(a);
   for(const o of a.options){
@@ -1711,7 +1764,7 @@ function showResult(j,jid,presetKey){
     c.append(d);
   }
 
-  lastChart={curve:r.curve, range:r.range};
+  lastChart={curve:r.curve, range:r.range, summary:r.summary||null, purity:r.purity??null};
   origSlot={isRebass:false,jobId:jid,url:"/media/"+jid+"/original",label:"Original track",
     sub:`${r.loudness.original_db.toFixed(1)} dB RMS`,db:r.loudness.original_db};
   slotB={isRebass:true,jobId:jid,url:"/media/"+jid+"/output",label:buildSummary(r.params,presetKey),
@@ -1758,45 +1811,135 @@ function hexToRgba(hex,a){
   return `rgba(${r},${g},${b},${a})`;
 }
 
-function drawChartCanvas(c,W,H,dpr){
-  const g=c.getContext("2d");
-  g.setTransform(dpr,0,0,dpr,0,0);
-  g.clearRect(0,0,W,H);
-  if(!lastChart||W<40||H<30)return;
-  const {curve:cv,range}=lastChart;
-  const P={l:42,r:10,t:8,b:18};
+function drawResponsePlot(g,W,H){
+  if(!lastChart||W<80||H<80){
+    g.fillStyle="#8A7E86";g.font="bold 10.5px ui-monospace,Menlo,monospace";
+    g.fillText("RUN REBASS TO VIEW BEFORE VS AFTER RESPONSE (20 Hz – 20 kHz)",12,20);
+    return;
+  }
+  const {curve:cv,range,summary,purity}=lastChart;
+  // Split cleanly: Top ~52% compact 20 Hz - 20 kHz response graph, Bottom ~48% Before/After Bass Frequency Breakdown
+  const hasSum=!!summary;
+  const graphH=hasSum?Math.floor(H*0.52):H;
+  const P={l:46,r:16,t:22,b:20};
   const all=[...cv.before,...cv.after];
   let hi=Math.max(...all), lo=Math.max(Math.min(...all),hi-60);
-  const yv=v=>P.t+(hi-v)/(hi-lo)*(H-P.t-P.b);
+  const yv=v=>P.t+(hi-v)/(hi-lo)*(graphH-P.t-P.b);
   const f0=cv.hz[0], f1=cv.hz[cv.hz.length-1];
   const lx=f=>P.l+(Math.log(f/f0)/Math.log(f1/f0))*(W-P.l-P.r);
 
-  g.font="9.5px ui-monospace,Menlo,monospace";g.fillStyle="#9E8E96";g.strokeStyle=hexToRgba(activeAccentHex,.18);g.lineWidth=1;
-  for(const f of [20,30,40,60,80,100,150,200]){
-    if(f<f0||f>f1)continue;
-    const x=lx(f);g.beginPath();g.moveTo(x,P.t);g.lineTo(x,H-P.b);g.stroke();
-    g.fillText(f+"",x-7,H-5);
+  g.font="9px ui-monospace,Menlo,monospace";g.fillStyle="#9E8E96";g.strokeStyle=hexToRgba(activeAccentHex,.16);g.lineWidth=1;
+  const ticks=[[20,"20"],[30,"30"],[50,"50"],[100,"100"],[200,"200"],[500,"500"],[1000,"1k"],[2000,"2k"],[5000,"5k"],[10000,"10k"],[20000,"20k"]];
+  for(const [f,lbl] of ticks){
+    if(f<f0*0.99||f>f1*1.01)continue;
+    const x=lx(Math.min(f1,Math.max(f0,f)));
+    g.beginPath();g.moveTo(x,P.t);g.lineTo(x,graphH-P.b);g.stroke();
+    g.fillText(lbl,x-lbl.length*2.6,graphH-5);
   }
-  for(let d=0;d>=-50;d-=15){
+  for(let d=0;d>=-60;d-=15){
     const y=yv(hi+d);g.beginPath();g.moveTo(P.l,y);g.lineTo(W-P.r,y);g.stroke();
     g.fillText(d+"dB",4,y+3);
   }
   const x0=lx(Math.max(f0,range[0])), x1=lx(Math.min(f1,range[1]));
-  g.fillStyle=hexToRgba(activeAccentHex,.15);g.fillRect(x0,P.t,x1-x0,H-P.t-P.b);
-  g.strokeStyle=hexToRgba(activeAccentHex,.65);g.setLineDash([3,3]);
-  g.beginPath();g.moveTo(x0,P.t);g.lineTo(x0,H-P.b);g.moveTo(x1,P.t);g.lineTo(x1,H-P.b);g.stroke();
+  g.fillStyle=hexToRgba(activeAccentHex,.16);g.fillRect(x0,P.t,x1-x0,graphH-P.t-P.b);
+  g.strokeStyle=hexToRgba(activeAccentHex,.7);g.setLineDash([3,3]);
+  g.beginPath();g.moveTo(x0,P.t);g.lineTo(x0,graphH-P.b);g.moveTo(x1,P.t);g.lineTo(x1,graphH-P.b);g.stroke();
   g.setLineDash([]);
 
+  // Mild 3-point moving average so the 20Hz-20kHz curve reads like a clean mastering EQ plot
+  const smooth=arr=>arr.map((v,i)=>i===0||i===arr.length-1?v:(arr[i-1]+2*v+arr[i+1])/4);
   const trace=(ys,col,lw,glow)=>{
+    const sy=smooth(ys);
     g.save();g.strokeStyle=col;g.lineWidth=lw;
-    if(glow){g.shadowColor=activeAccentHex;g.shadowBlur=10}
+    if(glow){g.shadowColor=activeAccentHex;g.shadowBlur=9}
     g.beginPath();
-    ys.forEach((v,i)=>{const x=lx(cv.hz[i]),y=yv(Math.max(lo,v));i?g.lineTo(x,y):g.moveTo(x,y)});
+    sy.forEach((v,i)=>{const x=lx(cv.hz[i]),y=yv(Math.max(lo,v));i?g.lineTo(x,y):g.moveTo(x,y)});
     g.stroke();g.restore();
   };
-  trace(cv.before,"#8A5060",1.6,false);
+  trace(cv.before,"#8A5060",1.7,false);
   trace(cv.after,activeAccentHex,2.4,true);
-  $("#chartNote").textContent=`${range[0]}–${range[1]} Hz`;
+
+  g.fillStyle="#8A5060";g.fillRect(P.l,8,14,3);
+  g.fillStyle="#D4CCD0";g.font="bold 9px ui-monospace,Menlo,monospace";g.fillText("ORIGINAL",P.l+19,12);
+  g.fillStyle=activeAccentHex;g.fillRect(P.l+84,8,14,3);
+  g.fillStyle="#FFFFFF";g.fillText(`REBASSED SLOT B (${range[0]}–${range[1]} Hz)`,P.l+103,12);
+
+  if(!hasSum) return;
+
+  // ---- Bottom Half: Before vs After Predominant Bassline Breakdown ----
+  const y0=graphH+4, bh=H-y0-6, pad=10;
+  g.strokeStyle=hexToRgba(activeAccentHex,.42);
+  g.beginPath();g.moveTo(0,graphH+1);g.lineTo(W,graphH+1);g.stroke();
+
+  const b=summary.before, a=summary.after;
+  const colGap=8, cw=(W-pad*2-colGap*2)/3, cardY=y0+4, cardH=Math.max(54,bh-6);
+  const maxTw=Math.max(40,cw-16);
+
+  const drawCard=(idx,title,bodyFn)=>{
+    const x=pad+idx*(cw+colGap);
+    g.save();
+    g.fillStyle="#08080D";g.fillRect(x,cardY,cw,cardH);
+    g.strokeStyle=hexToRgba(activeAccentHex,.38);g.strokeRect(x,cardY,cw,cardH);
+    g.beginPath();g.rect(x+1,cardY+1,cw-2,cardH-2);g.clip();
+    g.fillStyle=activeAccentCore;g.font="bold 9px ui-monospace,Menlo,monospace";
+    g.fillText(title,x+8,cardY+14,maxTw);
+    bodyFn(x);
+    g.restore();
+  };
+
+  // Card 1: Predominant Bass Peak & Center (Before -> After)
+  drawCard(0,"PREDOMINANT BASSLINE",x1c=>{
+    g.fillStyle="#9E8E96";g.font="8.5px ui-monospace,Menlo,monospace";
+    g.fillText("ORIGINAL PEAK / CENTER",x1c+8,cardY+29,maxTw);
+    g.fillStyle="#D4CCD0";g.font="bold 11px ui-monospace,Menlo,monospace";
+    g.fillText(`${Math.round(b.peak_hz)} Hz (${b.peak_note}) · ctr ${Math.round(b.centroid_hz)} Hz`,x1c+8,cardY+44,maxTw);
+    g.fillStyle=activeAccentCore;g.font="8.5px ui-monospace,Menlo,monospace";
+    g.fillText("REBASSED PEAK / CENTER",x1c+8,cardY+62,maxTw);
+    g.fillStyle="#FFFFFF";g.font="bold 11.5px ui-monospace,Menlo,monospace";
+    g.fillText(`${Math.round(a.peak_hz)} Hz (${a.peak_note}) · ctr ${Math.round(a.centroid_hz)} Hz`,x1c+8,cardY+78,maxTw);
+    if(cardH>=96){
+      const shift=a.centroid_hz-b.centroid_hz;
+      g.fillStyle="#22E58B";g.font="bold 9.5px ui-monospace,Menlo,monospace";
+      g.fillText(`NET SHIFT: ${shift>=0?"+":""}${shift.toFixed(1)} Hz`,x1c+8,cardY+cardH-9,maxTw);
+    }
+  });
+
+  // Card 2: Bass Energy Inside Sub Window (% Before -> % After)
+  drawCard(1,`ENERGY IN ${range[0]}–${range[1]} Hz`,x2c=>{
+    const barW=maxTw;
+    const drawPctRow=(ry,label,pct,col)=>{
+      g.fillStyle="#D4CCD0";g.font="8.5px ui-monospace,Menlo,monospace";
+      g.fillText(label,x2c+8,ry,barW-34);
+      g.fillStyle="#FFFFFF";g.font="bold 9.5px ui-monospace,Menlo,monospace";
+      const pt=`${pct.toFixed(0)}%`;
+      g.fillText(pt,x2c+cw-8-pt.length*6,ry);
+      g.fillStyle="#16070B";g.fillRect(x2c+8,ry+4,barW,8);
+      g.fillStyle=col;g.fillRect(x2c+8,ry+4,barW*Math.min(1,pct/100),8);
+    };
+    drawPctRow(cardY+29,"ORIGINAL IN WINDOW",b.window_pct,"#8A5060");
+    drawPctRow(cardY+57,"REBASSED IN WINDOW",a.window_pct,activeAccentHex);
+    if(cardH>=94){
+      g.fillStyle="#9E8E96";g.font="9px ui-monospace,Menlo,monospace";
+      g.fillText(`UPPER BASS (>${Math.round(range[1]*1.15)}Hz): ${b.upper_pct.toFixed(0)}% → ${a.upper_pct.toFixed(0)}%`,x2c+8,cardY+cardH-9,maxTw);
+    }
+  });
+
+  // Card 3: Top Frequencies Hitting Now (Before -> After) + Purity
+  drawCard(2,"TOP BASS FREQUENCIES",x3c=>{
+    const fmtPk=arr=>arr&&arr.length?arr.map(p=>`${Math.round(p.hz)}Hz(${p.note})`).join(" · "):"—";
+    g.fillStyle="#9E8E96";g.font="8.5px ui-monospace,Menlo,monospace";
+    g.fillText("BEFORE (ORIGINAL)",x3c+8,cardY+29,maxTw);
+    g.fillStyle="#D4CCD0";g.font="bold 10.5px ui-monospace,Menlo,monospace";
+    g.fillText(fmtPk(b.top_peaks),x3c+8,cardY+44,maxTw);
+    g.fillStyle=activeAccentCore;g.font="8.5px ui-monospace,Menlo,monospace";
+    g.fillText("AFTER (HITTING NOW)",x3c+8,cardY+62,maxTw);
+    g.fillStyle="#FFFFFF";g.font="bold 10.5px ui-monospace,Menlo,monospace";
+    g.fillText(fmtPk(a.top_peaks),x3c+8,cardY+78,maxTw);
+    if(cardH>=96&&purity!=null){
+      g.fillStyle="#22E58B";g.font="bold 9.5px ui-monospace,Menlo,monospace";
+      g.fillText(`SUB SINE PURITY: ${purity.toFixed(0)}%`,x3c+8,cardY+cardH-9,maxTw);
+    }
+  });
 }
 
 // ---- Web Audio Graph (Analyser BEFORE Master Volume!) + 20-Band Logarithmic RTA
@@ -1806,9 +1949,9 @@ let actx=null, gainA=null, gainB=null, volGain=null, analyser=null, anL=null, an
 const tdBuf=new Float32Array(4096), fftBuf=new Float32Array(4096), chL=new Float32Array(2048), chR=new Float32Array(2048);
 let vuL=-60, vuR=-60, pkDbL=-60, pkDbR=-60, pkHoldL=-60, pkHoldR=-60, clipL=false, clipR=false;
 
-// 20-Band Logarithmic RTA bands & independent falling/fading peak-hold state
-const RTA_HZ=[20,25,31,40,50,63,80,100,125,160,200,315,500,800,1200,2000,3200,5000,10000,16000];
-const RTA_LBL=["20","25","31","40","50","63","80","100","125","160","200","315","500","800","1.2k","2k","3.2k","5k","10k","16k"];
+// 20-Band Logarithmic RTA bands (20 Hz – 20 kHz) & independent falling/fading peak-hold state
+const RTA_HZ=[20,25,31,40,50,63,80,100,125,160,200,315,500,800,1250,2000,3200,5000,10000,20000];
+const RTA_LBL=["20","25","31","40","50","63","80","100","125","160","200","315","500","800","1.2k","2k","3.2k","5k","10k","20k"];
 const rtaLvl=new Float32Array(20);
 const peakLevel=new Float32Array(20);
 const peakHoldFrames=new Int16Array(20);
@@ -1902,8 +2045,10 @@ $("#visMode").onclick=e=>{
   const b=e.target.closest("button");if(!b)return;
   visMode=b.dataset.m;$$("#visMode button").forEach(x=>x.classList.toggle("on",x===b));
   $("#oscTitle").innerHTML=visMode==="rta"
-    ?`<b>OSC-04</b> // 20-BAND FREQUENCY RTA`
-    :`<b>OSC-04</b> // LIVE WAVEFORM &amp; FULL-BANDWIDTH VU`;
+    ?`<b>OSC-04</b> // 20-BAND FREQUENCY RTA (20 Hz – 20 kHz)`
+    :(visMode==="response"
+      ?`<b>OSC-04</b> // FREQUENCY RESPONSE &amp; BASS BREAKDOWN (20 Hz – 20 kHz)`
+      :`<b>OSC-04</b> // LIVE WAVEFORM &amp; FULL-BANDWIDTH VU`);
   const m=canvasMeta.get($("#oscCanvas"));
   if(m&&!playing) drawOscCanvas($("#oscCanvas"),m.cw,m.ch,m.dpr);
 };
@@ -1971,8 +2116,9 @@ document.addEventListener("keydown",e=>{
 
 function dbToNorm(db){return Math.max(0,Math.min(1,(db+48)/48))}
 function drawMeterBar(g,x,y,w,h,rmsDb,pkDb,holdDb,isClip,chLabel){
-  g.fillStyle=activeAccentHex;g.font="bold 11px ui-monospace,Menlo,monospace";
-  g.fillText(chLabel,x,y+h-2);
+  const ty=y+h/2+4;
+  g.fillStyle=activeAccentHex;g.font="bold 11.5px ui-monospace,Menlo,monospace";
+  g.fillText(chLabel,x,ty);
   const bx=x+16, bw=Math.max(40,w-116);
   const segs=Math.max(24,Math.floor(bw/7));
   const gap=1.5, sw=(bw-gap*(segs-1))/segs;
@@ -1988,14 +2134,14 @@ function drawMeterBar(g,x,y,w,h,rmsDb,pkDb,holdDb,isClip,chLabel){
     g.fillRect(sx,y,sw,h);
   }
   const rx=bx+bw+8;
-  g.fillStyle="#FFFFFF";g.font="bold 10.5px ui-monospace,Menlo,monospace";
-  g.fillText(rmsDb<-54?"-∞ dB":`${rmsDb.toFixed(1)} dB`,rx,y+h-2);
+  g.fillStyle="#FFFFFF";g.font="bold 11px ui-monospace,Menlo,monospace";
+  g.fillText(rmsDb<-54?"-∞ dB":`${rmsDb.toFixed(1)} dB`,rx,ty);
   const cx=bx+bw+62;
   g.fillStyle=isClip?activeAccentHex:hexToRgba(activeAccentHex,.16);
   g.fillRect(cx,y,36,h);
   g.fillStyle=isClip?"#FFFFFF":hexToRgba(activeAccentHex,.55);
-  g.font="bold 9px ui-monospace,Menlo,monospace";
-  g.fillText("CLIP",cx+7,y+h-2);
+  g.font="bold 9.5px ui-monospace,Menlo,monospace";
+  g.fillText("CLIP",cx+6,ty-0.5);
 }
 
 function updateRtaBands(){
@@ -2042,19 +2188,29 @@ function drawOscCanvas(c,W,H,dpr){
   g.clearRect(0,0,W,H);
   if(W<80||H<60)return;
 
+  if(visMode==="response"){
+    drawResponsePlot(g,W,H);
+    return;
+  }
   if(visMode==="wavevu"){
-    const scopeH=Math.floor(H*0.72), vuY=scopeH+4;
+    // Anchor L/R VU strip flush at the bottom with zero wasted space; give ALL remaining height to waveform!
+    const barH=H>300?18:(H>220?15:12);
+    const barGap=5;
+    const vuBlockH=16+barH*2+barGap+8;
+    const scopeH=Math.max(60,H-vuBlockH);
+    const vuY=scopeH+4;
+
     g.strokeStyle=hexToRgba(activeAccentHex,.18);g.lineWidth=1;
     for(let i=1;i<4;i++){const y=Math.round((scopeH*i)/4)+0.5;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
     for(let i=1;i<8;i++){const x=Math.round((W*i)/8)+0.5;g.beginPath();g.moveTo(x,0);g.lineTo(x,scopeH);g.stroke()}
-    g.strokeStyle=hexToRgba(activeAccentHex,.35);
+    g.strokeStyle=hexToRgba(activeAccentHex,.38);
     g.beginPath();g.moveTo(0,scopeH/2);g.lineTo(W,scopeH/2);g.stroke();
 
     if(analyser&&playing){
       analyser.getFloatTimeDomainData(tdBuf);
       let start=0;
       for(let i=1;i<2048;i++){if(tdBuf[i-1]<=0&&tdBuf[i]>0){start=i;break}}
-      const span=Math.min(2048,tdBuf.length-start), mid=scopeH/2, amp=scopeH*0.44;
+      const span=Math.min(2048,tdBuf.length-start), mid=scopeH/2, amp=scopeH*0.46;
       const grad=g.createLinearGradient(0,0,0,scopeH);
       grad.addColorStop(0,hexToRgba(activeAccentHex,.24));
       grad.addColorStop(0.5,hexToRgba(activeAccentHex,.04));
@@ -2077,15 +2233,16 @@ function drawOscCanvas(c,W,H,dpr){
       g.fillText("LIVE OSCILLOSCOPE · PRESS PLAY TO MONITOR WAVEFORM",10,16);
     }
 
-    g.strokeStyle=hexToRgba(activeAccentHex,.35);g.beginPath();g.moveTo(0,scopeH);g.lineTo(W,scopeH);g.stroke();
+    g.strokeStyle=hexToRgba(activeAccentHex,.4);g.beginPath();g.moveTo(0,scopeH);g.lineTo(W,scopeH);g.stroke();
     const bw=Math.max(40,W-132);
     g.fillStyle="#9E8E96";g.font="9px ui-monospace,Menlo,monospace";
     for(const db of [-48,-36,-24,-18,-12,-6,-3,0]){
-      const tx=24+dbToNorm(db)*bw;g.fillText(db===0?"0":String(db),tx-6,vuY+8);
+      const tx=24+dbToNorm(db)*bw;g.fillText(db===0?"0":String(db),tx-6,vuY+9);
     }
-    const barH=Math.max(9,Math.min(13,Math.floor((H-vuY-16)/2)));
-    drawMeterBar(g,8,vuY+12,W-16,barH,vuL,pkDbL,pkHoldL,clipL,"L");
-    drawMeterBar(g,8,vuY+15+barH,W-16,barH,vuR,pkDbR,pkHoldR,clipR,"R");
+    const yL=H-8-barH*2-barGap;
+    const yR=H-8-barH;
+    drawMeterBar(g,8,yL,W-16,barH,vuL,pkDbL,pkHoldL,clipL,"L");
+    drawMeterBar(g,8,yR,W-16,barH,vuR,pkDbR,pkHoldR,clipR,"R");
   }else{
     // 20-BAND LOGARITHMIC RTA WITH FALLING & FADING PEAK-HOLD CAPS
     const P={l:34,r:10,t:10,b:22};
@@ -2161,7 +2318,6 @@ function loopOsc(){
   if(playing) rafId=requestAnimationFrame(loopOsc);
 }
 
-setupHiDPI($("#chart"),drawChartCanvas);
 setupHiDPI($("#oscCanvas"),drawOscCanvas);
 
 init();
